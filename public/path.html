@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Senior-Reviewed Paths</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/">Senior-Reviewed Paths</a><button id="share">Share path</button></header>
+<main class="wrap wide" id="main"><p class="muted">Loading…</p></main>
+<script src="/common.js"></script>
+<script>
+  const uid = qs('u');
+  let state;
+
+  async function load() {
+    try { state = await api('/api/users/' + uid); render(); }
+    catch (e) { $('#main').innerHTML = `<p class="error">${esc(e.message)}. <a href="/">Start again</a></p>`; }
+  }
+
+  function render() {
+    const { user, path: p } = state;
+    const roleNav = ['Backend developer', 'Frontend developer', 'Data professional'].map((r) =>
+      `<span class="nav ${r === user.role ? 'on' : ''}">${esc(r.split(' ')[0])}</span>`).join('');
+
+    if (!p) {
+      // Guardrail: nothing is shown until a senior has approved it.
+      $('#main').innerHTML = `<div class="wrap"><p class="eyebrow">Step 2 · Your path</p>
+        <h1>${esc(user.role)} · ${esc(user.experience)}</h1>
+        <p class="muted">A senior is still reviewing the path for your role. We never show a path that a senior has not approved.
+        We will email you when it is ready. Keep this link to come back: <a href="${location.href}">${location.href}</a></p></div>`;
+      return;
+    }
+    const r = p.reviewer;
+    $('#main').innerHTML = `<div class="layout">
+      <aside class="side"><h4>ROLES</h4>${roleNav}</aside>
+      <section class="card">
+        <p class="eyebrow">Your path</p>
+        <h1>${esc(user.role)} · ${esc(user.experience)}</h1>
+        <div class="badge"><div class="avatar">${initials(r.name)}</div>
+          <div><b>Senior-reviewed</b><br><span class="small">${esc(r.name)}, ${esc(r.title)}, ${esc(r.company)} · Approved ${fmtDate(p.approvedAt)}</span></div></div>
+        ${p.outdated ? `<div class="warn">This path is due for re-review. Some skills may be out of date.</div>` : ''}
+        <div>${p.skills.map((s, i) => `<label class="skill" style="margin:0;font-weight:400">
+          <input type="checkbox" data-i="${i}" ${user.done.includes(i) ? 'checked' : ''}>
+          <span class="name">${i + 1}. ${esc(s.name)}</span>${tagHtml(s.tag)}</label>`).join('')}</div>
+        ${p.unsureNote ? `<div class="warn"><b>Where the reviewer is unsure:</b> ${esc(p.unsureNote)}</div>` : ''}
+        <p class="small" style="color:#776f63">${p.sample ? 'Sample content only. ' : ''}Guidance, not a promise. Tick a skill when you have done it.</p>
+      </section>
+      <aside class="side">
+        <h4>REVIEWER</h4><div class="box"><b>${esc(r.name)}</b><br>${esc(r.title)}, ${esc(r.company)}<br><span class="muted">Approved ${fmtDate(p.approvedAt)}</span></div>
+        <h4>FRESHNESS</h4><div class="box"><span class="muted">Last reviewed ${fmtDate(p.lastReviewedAt)}<br>Re-review due ${fmtDate(p.due)}</span></div>
+        <button class="start" id="start" ${user.startedAt ? 'disabled' : ''}>${user.startedAt ? '✓ Started ' + fmtDate(user.startedAt) : 'I started step 1'}</button>
+        ${!user.surveyDone ? `<p class="small muted" style="margin-top:14px">In 14 days we will ask you 3 quick questions. <a href="/survey?u=${uid}">Answer now</a></p>` : ''}
+      </aside></div>`;
+
+    $('#start').onclick = async () => { await api(`/api/users/${uid}/progress`, { method: 'POST', body: { started: true } }); load(); };
+    document.querySelectorAll('.skill input').forEach((cb) => cb.addEventListener('change', async () => {
+      const done = [...document.querySelectorAll('.skill input:checked')].map((x) => +x.dataset.i);
+      await api(`/api/users/${uid}/progress`, { method: 'POST', body: { done } });
+      state.user.done = done;
+    }));
+  }
+
+  $('#share').onclick = async () => {
+    await navigator.clipboard.writeText(location.origin + '/');
+    $('#share').textContent = 'Link copied';
+  };
+  load();
+</script>
+</body>
+</html>

@@ -1,0 +1,291 @@
+{
+  "paths": [
+    {
+      "id": "31a471be78a0",
+      "role": "Backend developer",
+      "experience": "0 to 2 years",
+      "skills": [
+        {
+          "name": "Reviewing and validating AI-generated code",
+          "tag": "In demand"
+        },
+        {
+          "name": "Writing tests for code you did not write",
+          "tag": "In demand"
+        },
+        {
+          "name": "Prompting and evaluating AI coding tools",
+          "tag": "Learn next"
+        },
+        {
+          "name": "SQL and data modeling basics",
+          "tag": "In demand"
+        },
+        {
+          "name": "Boilerplate CRUD written by hand",
+          "tag": "Deprioritize"
+        }
+      ],
+      "status": "draft",
+      "sample": false,
+      "reviewToken": "967e832c2d74f49bfc299a26",
+      "history": []
+    },
+    {
+      "id": "7063d84cf191",
+      "role": "Backend developer",
+      "experience": "2 to 4 years",
+      "skills": [
+        {
+          "name": "Reviewing and validating AI-generated code",
+          "tag": "In demand"
+        },
+        {
+          "name": "System design and architecture",
+          "tag": "In demand"
+        },
+        {
+          "name": "Prompting and evaluating AI coding tools",
+          "tag": "Learn next"
+        },
+        {
+          "name": "Performance optimization and profiling",
+          "tag": "In demand"
+        },
+        {
+          "name": "Boilerplate CRUD written by hand",
+          "tag": "Deprioritize"
+        }
+      ],
+      "status": "approved",
+      "sample": true,
+      "reviewToken": "d728e19a9b575968561b9471",
+      "history": [],
+      "reviewer": {
+        "name": "Sample Reviewer",
+        "title": "Senior Engineer",
+        "company": "Example Co"
+      },
+      "approvedAt": "2026-12-07T04:05:17.848107+00:00",
+      "lastReviewedAt": "2026-12-07T04:05:17.848107+00:00"
+    },
+    {
+      "id": "b1acf5738d92",
+      "role": "Backend developer",
+      "experience": "4+ years",
+      "skills": [
+        {
+          "name": "System design and architecture",
+          "tag": "In demand"
+        },
+        {
+          "name": "Integrating LLM APIs into services safely",
+          "tag": "Learn next"
+        },
+        {
+          "name": "Requirements engineering",
+          "tag": "In demand"
+        },
+        {
+          "name": "Evaluating AI output quality and cost",
+          "tag": "Learn next"
+        },
+        {
+          "name": "Hand-writing glue code and adapters",
+          "tag": "Deprioritize"
+        }
+      ],
+      "status": "draft",
+      "sample": false,
+      "reviewToken": "bc4c235440249dfcb37a2d49",
+      "history": []
+    },
+    {
+      "id": "923dcea14ec3",
+      "role": "Frontend developer",
+      "experience": "0 to 2 years",
+      "skills": [
+        {
+          "name": "Accessibility fundamentals",
+          "tag": "In demand"
+        },
+        {
+          "name": "Reviewing AI-generated UI code",
+          "tag": "In demand"
+        },
+        {
+          "name": "Prompting AI tools for components",
+          "tag": "Learn next"
+        },
+        {
+          "name": "Core JavaScript and the DOM",
+          "tag": "In demand"
+        },
+        {
+          "name": "Hand-coding static layouts from scratch",
+          "tag": "Deprioritize"
+        }
+      ],
+      "status": "draft",
+      "sample": false,
+      "reviewToken": "0a2eec84e0923e26ca9b951b",
+      "history": []
+    },
+    {
+      "id": "079270f3bc00",
+      "role": "Frontend developer",
+      "experience": "2 to 4 years",
+      "skills": [
+        {
+          "name": "Performance and Core Web Vitals",
+          "tag": "In demand"
+        },
+        {
+          "name": "Design systems and component architecture",
+          "tag": "In demand"
+        },
+        {
+          "name": "Building AI-powered UI (chat, streaming)",
+          "tag": "Learn next"
+        },
+        {
+          "name": "Testing and reviewing AI-generated UI",
+          "tag": "In demand"
+        },
+        {
+          "name": "Pixel-pushing CSS by hand",
+          "tag": "Deprioritize"
+        }
+      ],
+      "status": "draft",
+      "sample": false,
+      "reviewToken": "b0b4ab69e7b0df90e5d53ddd",
+      "history": []
+    },
+    {
+      "id": "f524c72bc64b",
+      "role": "Frontend developer",
+      "experience": "4+ years",
+      "skills": [
+        {
+          "name": "Frontend architecture at scale",
+          "tag": "In demand"
+        },
+        {
+          "name": "UX for AI features (trust, errors, latency)",
+          "tag": "Learn next"
+        },
+        {
+          "name": "Mentoring and code review standards",
+          "tag": "In demand"
+        },
+        {
+          "name": "Security of client-side AI integrations",
+          "tag": "Learn next"
+        },
+        {
+          "name": "Framework churn for its own sake",
+          "tag": "Deprioritize"
+        }
+      ],
+      "status": "draft",
+      "sample": false,
+      "reviewToken": "5e95b2ccd0bc295810c4ea6a",
+      "history": []
+    },
+    {
+      "id": "61601ada3dd9",
+      "role": "Data professional",
+      "experience": "0 to 2 years",
+      "skills": [
+        {
+          "name": "SQL and data cleaning",
+          "tag": "In demand"
+        },
+        {
+          "name": "Checking AI-written analysis for errors",
+          "tag": "In demand"
+        },
+        {
+          "name": "Prompting AI for exploratory analysis",
+          "tag": "Learn next"
+        },
+        {
+          "name": "Statistics fundamentals",
+          "tag": "In demand"
+        },
+        {
+          "name": "Manual spreadsheet reporting",
+          "tag": "Deprioritize"
+        }
+      ],
+      "status": "draft",
+      "sample": false,
+      "reviewToken": "0815d8a6a467f1d0d96a98da",
+      "history": []
+    },
+    {
+      "id": "bcfcad9adafb",
+      "role": "Data professional",
+      "experience": "2 to 4 years",
+      "skills": [
+        {
+          "name": "Data pipelines and orchestration",
+          "tag": "In demand"
+        },
+        {
+          "name": "Evaluating LLM outputs with metrics",
+          "tag": "Learn next"
+        },
+        {
+          "name": "Data quality and governance",
+          "tag": "In demand"
+        },
+        {
+          "name": "Retrieval (RAG) data preparation",
+          "tag": "Learn next"
+        },
+        {
+          "name": "Hand-written one-off reports",
+          "tag": "Deprioritize"
+        }
+      ],
+      "status": "draft",
+      "sample": false,
+      "reviewToken": "befa5ab13f0e26b4299f731c",
+      "history": []
+    },
+    {
+      "id": "344c2b0078d9",
+      "role": "Data professional",
+      "experience": "4+ years",
+      "skills": [
+        {
+          "name": "Data platform architecture",
+          "tag": "In demand"
+        },
+        {
+          "name": "Responsible AI and bias checks",
+          "tag": "In demand"
+        },
+        {
+          "name": "LLM evaluation design",
+          "tag": "Learn next"
+        },
+        {
+          "name": "Communicating uncertainty to leaders",
+          "tag": "In demand"
+        },
+        {
+          "name": "Building models nobody deploys",
+          "tag": "Deprioritize"
+        }
+      ],
+      "status": "draft",
+      "sample": false,
+      "reviewToken": "c78f541ca4cd63545ba480f9",
+      "history": []
+    }
+  ],
+  "users": []
+}

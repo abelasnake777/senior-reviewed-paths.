@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Senior-Reviewed Paths</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/">Senior-Reviewed Paths</a></header>
+<main class="wrap">
+  <p class="eyebrow">Step 1 · Your role</p>
+  <h1>Which AI skills are worth learning for your role?</h1>
+  <p class="muted">Tell us your role. Get a short list that a named senior has reviewed.</p>
+  <form id="f">
+    <label for="role">Role</label><select id="role"></select>
+    <label for="exp">Experience</label><select id="exp"></select>
+    <label for="email">Email</label><input id="email" type="email" placeholder="you@example.com" required>
+    <button class="primary block" type="submit">Get my path</button>
+    <div class="error" id="err"></div>
+  </form>
+  <p class="muted small">Guidance only. No career promises. We ask only for your role and experience.</p>
+  <p class="muted small">1 Tell us your role · 2 Get a senior-reviewed path · 3 Follow it.</p>
+</main>
+<script src="/common.js"></script>
+<script>
+  api('/api/options').then(({ roles, levels }) => {
+    $('#role').innerHTML = roles.map((r) => `<option>${esc(r)}</option>`).join('');
+    $('#exp').innerHTML = levels.map((l) => `<option>${esc(l)}</option>`).join('');
+    $('#exp').value = '2 to 4 years';
+  });
+  $('#f').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('#err').textContent = '';
+    try {
+      const { id } = await api('/api/users', { method: 'POST', body: { role: $('#role').value, experience: $('#exp').value, email: $('#email').value } });
+      location.href = '/path?u=' + id;
+    } catch (err) { $('#err').textContent = err.message; }
+  });
+</script>
+</body>
+</html>

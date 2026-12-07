@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      ADMIN_KEY: admin   # change this before sharing the dashboard
+    volumes:
+      - app-data:/data   # keeps users, reviews and surveys between restarts
+    restart: unless-stopped
+
+volumes:
+  app-data:

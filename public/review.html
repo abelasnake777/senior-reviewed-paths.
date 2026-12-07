@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review this path</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><span class="brand">Senior-Reviewed Paths</span></header>
+<main class="wrap" id="main"><p class="muted">Loading…</p></main>
+<script src="/common.js"></script>
+<script>
+  const token = qs('t');
+  const started = Date.now();
+  const TAGS = ['In demand', 'Learn next', 'Deprioritize'];
+
+  api('/api/review/' + token).then(render).catch((e) => { $('#main').innerHTML = `<p class="error">${esc(e.message)}</p>`; });
+
+  function render(p) {
+    const r = p.reviewer || {};
+    $('#main').innerHTML = `
+      <p class="eyebrow">Reviewer view</p>
+      <h1>Review this path</h1>
+      <p class="muted">${esc(p.role)} · ${esc(p.experience)}<br>About 5 minutes. No account needed. Mark each skill, then approve, edit, or reject.</p>
+      ${p.status !== 'draft' ? `<p class="small muted">Current status: ${esc(p.status)}</p>` : ''}
+      <label>Your name</label><input id="name" value="${esc(r.name)}">
+      <label>Title</label><input id="title" value="${esc(r.title)}" placeholder="e.g. Staff Engineer">
+      <label>Company</label><input id="company" value="${esc(r.company)}">
+      <div id="skills">${p.skills.map((s, i) => `
+        <div class="item" data-i="${i}">
+          <div>${i + 1}. ${esc(s.name)} ${tagHtml(s.tag)}</div>
+          <div class="choices"><button data-v="keep" class="on">Keep</button><button data-v="change">Change</button><button data-v="remove">Remove</button></div>
+          <div class="change" hidden>
+            <label>New wording</label><input class="cname" value="${esc(s.name)}">
+            <label>Label</label><select class="ctag">${TAGS.map((t) => `<option ${t === s.tag ? 'selected' : ''}>${t}</option>`).join('')}</select>
+          </div>
+        </div>`).join('')}</div>
+      <label>Anything you are unsure about? (shown to learners)</label><textarea id="unsure" placeholder="Optional"></textarea>
+      <label>Note to the product owner</label><textarea id="note" placeholder="Optional"></textarea>
+      <label style="font-weight:400;display:flex;gap:10px;align-items:center"><input type="checkbox" id="agree" style="width:auto"> I agree to be named as the reviewer</label>
+      <div class="choices" style="margin-top:16px">
+        <button class="primary" data-d="approve" style="flex:2">Approve</button><button data-d="edit">Edit</button><button data-d="reject">Reject</button>
+      </div>
+      <p class="small muted">Approve publishes the path with your name. Edit saves your changes and sends it back without publishing. Reject keeps it hidden.</p>
+      <div class="error" id="err"></div>`;
+
+    const marks = p.skills.map(() => 'keep');
+    document.querySelectorAll('#skills .item').forEach((el) => {
+      const i = +el.dataset.i;
+      choiceGroup(el.querySelector('.choices'), (v) => { marks[i] = v; el.querySelector('.change').hidden = v !== 'change'; });
+    });
+
+    document.querySelectorAll('[data-d]').forEach((b) => b.onclick = async () => {
+      $('#err').textContent = '';
+      const body = {
+        decision: b.dataset.d, agree: $('#agree').checked,
+        reviewer: { name: $('#name').value, title: $('#title').value, company: $('#company').value },
+        marks: [...document.querySelectorAll('#skills .item')].map((el, i) => ({
+          action: marks[i], name: el.querySelector('.cname').value, tag: el.querySelector('.ctag').value })),
+        unsureNote: $('#unsure').value, note: $('#note').value,
+        minutes: (Date.now() - started) / 60000,
+      };
+      try {
+        const res = await api('/api/review/' + token, { method: 'POST', body });
+        $('#main').innerHTML = `<p class="eyebrow">Thank you</p><h1>Path ${esc(res.status)}</h1>
+          <p class="muted">Thanks for your time. ${res.status === 'approved' ? 'Learners will now see your name and today\'s date next to the Senior-reviewed badge.' : 'The product owner will follow up.'}</p>`;
+      } catch (e) { $('#err').textContent = e.message; }
+    });
+  }
+</script>
+</body>
+</html>

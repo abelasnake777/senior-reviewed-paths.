@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner dashboard · Senior-Reviewed Paths</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/">Senior-Reviewed Paths</a><span class="muted small">Owner dashboard</span></header>
+<main class="wrap wide" id="main">
+  <form id="login" class="wrap" style="margin:0 auto">
+    <h1>Owner sign in</h1>
+    <label>Admin key</label><input id="key" type="password">
+    <button class="primary block">Open dashboard</button>
+    <div class="error" id="lerr"></div>
+  </form>
+</main>
+<script src="/common.js"></script>
+<script>
+  let KEY = localStorage.getItem('adminKey') || '';
+  let data;
+  const admin = (url, opts = {}) => api(url, { ...opts, headers: { 'x-admin-key': KEY } });
+
+  $('#login').onsubmit = (e) => { e.preventDefault(); KEY = $('#key').value; load(); };
+
+  async function load() {
+    try { data = await admin('/api/admin/overview'); localStorage.setItem('adminKey', KEY); render(); }
+    catch (e) { if ($('#lerr')) $('#lerr').textContent = e.message; }
+  }
+
+  function decision(s) {
+    if (!s.answered) return { t: 'Waiting for survey answers', c: 'muted' };
+    if (s.followedBecauseSenior >= 50) return { t: 'GO: build the MVP (≥ 50% followed because of the senior)', c: 'ok' };
+    if (s.engaged < 25) return { t: 'STOP: rethink the problem (< 25% engaged)', c: 'error' };
+    return { t: 'PIVOT the trust signal (people engage, but not because of the senior)', c: '' };
+  }
+
+  function render() {
+    const s = data.stats, d = decision(s);
+    const link = (p) => `${location.origin}/review?t=${p.reviewToken}`;
+    $('#main').innerHTML = `
+      <p class="eyebrow">Concierge test</p><h1>Owner dashboard</h1>
+      <div class="stats">
+        <div class="stat"><b>${s.followedBecauseSenior}%</b><span class="muted small">followed because of the senior (North Star, of ${s.answered} answers)</span></div>
+        <div class="stat"><b>${s.engaged}%</b><span class="muted small">engaged (started or followed)</span></div>
+        <div class="stat"><b>${s.users}</b><span class="muted small">test users (target 10 to 15)</span></div>
+        <div class="stat"><b>${s.avgConfidence ?? '—'}</b><span class="muted small">avg confidence (1 to 5)</span></div>
+        <div class="stat"><b>${s.pathsApproved}</b><span class="muted small">paths endorsed</span></div>
+        <div class="stat"><b>${s.avgReviewMinutes ?? '—'}</b><span class="muted small">avg review minutes (target under 5)</span></div>
+      </div>
+      <div class="decision"><b>Decision rule:</b> <span class="${d.c}">${d.t}</span></div>
+
+      <h2>Paths</h2>
+      <p class="muted small">Draft paths are never shown to learners. Send the review link to a senior; they approve, edit or reject in about 5 minutes.</p>
+      <table><tr><th>Role</th><th>Experience</th><th>Status</th><th>Reviewer</th><th>Freshness</th><th></th></tr>
+      ${data.paths.map((p) => `<tr>
+        <td>${esc(p.role)}</td><td>${esc(p.experience)}</td>
+        <td><span class="pill ${p.status === 'approved' ? 'approved' : p.status === 'rejected' ? 'rejected' : ''}">${esc(p.status)}</span>${p.sample ? ' <span class="pill">sample</span>' : ''}
+          ${p.reviewNote ? `<div class="small muted">Note: ${esc(p.reviewNote)}</div>` : ''}</td>
+        <td>${p.reviewer ? esc(p.reviewer.name) + '<div class="small muted">' + esc(p.reviewer.title) + ', ' + esc(p.reviewer.company) + '</div>' : '—'}</td>
+        <td>${p.lastReviewedAt ? `Reviewed ${fmtDate(p.lastReviewedAt)}<div class="small ${p.outdated ? 'error' : 'muted'}">${p.outdated ? 'Re-review overdue' : 'Due ' + fmtDate(p.due)}</div>` : '—'}</td>
+        <td style="white-space:nowrap"><button data-copy="${esc(link(p))}">Copy review link</button> <button data-edit="${p.id}">Edit</button></td>
+      </tr>`).join('')}</table>
+
+      <h2 id="editor-h">Draft a path</h2>
+      <p class="muted small">AI may help you draft, but saving always sends the path back to draft until a senior approves it again. One skill per line: <code>Skill name | In demand</code> (labels: In demand, Learn next, Deprioritize).</p>
+      <div class="stats">
+        <div><label>Role</label><select id="erole">${data.roles.map((r) => `<option>${esc(r)}</option>`).join('')}</select></div>
+        <div><label>Experience</label><select id="eexp">${data.levels.map((r) => `<option>${esc(r)}</option>`).join('')}</select></div>
+      </div>
+      <label>Skills</label><textarea id="eskills" style="min-height:140px"></textarea>
+      <button class="primary" id="esave" style="margin-top:10px">Save as draft</button> <span id="emsg" class="small"></span>
+
+      <h2>Test users</h2>
+      <p class="muted small">Email each user their survey link ${data.surveyDays} days after they first viewed their path.</p>
+      <table><tr><th>Email</th><th>Role</th><th>Joined</th><th>First viewed</th><th>Started</th><th>Done</th><th>Survey</th></tr>
+      ${data.users.map((u) => `<tr>
+        <td>${esc(u.email)}</td><td>${esc(u.role)}<div class="small muted">${esc(u.experience)}</div></td>
+        <td>${fmtDate(u.createdAt)}</td><td>${fmtDate(u.firstViewedAt)}</td><td>${u.startedAt ? fmtDate(u.startedAt) : '—'}</td><td>${u.done.length}</td>
+        <td>${u.survey ? `Followed: ${esc(u.survey.followed)}<br>Mattered: ${esc({ senior: "senior's name", role: 'fit my role', easy: 'easy to follow' }[u.survey.mattered])}<br>Confidence: ${u.survey.confidence}/5`
+          : `${u.surveyDue ? '<b class="ok">Due now</b> ' : ''}<button data-copy="${esc(location.origin + '/survey?u=' + u.id)}">Copy survey link</button>`}</td>
+      </tr>`).join('') || '<tr><td colspan="7" class="muted">No users yet. Share the home page with your test group.</td></tr>'}</table>
+      <p style="margin-top:30px"><button id="logout">Sign out</button></p>`;
+
+    document.querySelectorAll('[data-copy]').forEach((b) => b.onclick = async () => {
+      await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied';
+    });
+    document.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => {
+      const p = data.paths.find((x) => x.id === b.dataset.edit);
+      $('#erole').value = p.role; $('#eexp').value = p.experience;
+      $('#eskills').value = p.skills.map((s) => `${s.name} | ${s.tag}`).join('\n');
+      $('#editor-h').scrollIntoView({ behavior: 'smooth' });
+    });
+    $('#esave').onclick = async () => {
+      const skills = $('#eskills').value.split('\n').map((l) => l.split('|').map((x) => x.trim()))
+        .filter(([n]) => n).map(([name, tag]) => ({ name, tag: ['In demand', 'Learn next', 'Deprioritize'].includes(tag) ? tag : 'In demand' }));
+      try { await admin('/api/admin/paths', { method: 'POST', body: { role: $('#erole').value, experience: $('#eexp').value, skills } }); load(); }
+      catch (e) { $('#emsg').textContent = e.message; }
+    };
+    $('#logout').onclick = () => { localStorage.removeItem('adminKey'); location.reload(); };
+  }
+
+  if (KEY) load();
+</script>
+</body>
+</html>
